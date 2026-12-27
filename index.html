@@ -1,0 +1,925 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050b16">
+<title>ATHENA AI</title>
+
+<style>
+:root {
+  --bg:#050b16;
+  --gold:#d9b46c;
+  --text:#edf2fa;
+  --muted:#9eacc0;
+  --line:#263750;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:radial-gradient(ellipse at 50% 0%,#14243b,var(--bg) 55%);
+  color:var(--text);
+  font:15px/1.5 system-ui,sans-serif;
+}
+
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:16px max(18px,calc((100% - 1000px)/2));
+  border-bottom:1px solid var(--line);
+  position:sticky;
+  top:0;
+  background:#050b16ef;
+  z-index:2;
+}
+
+.brand {
+  color:var(--gold);
+  font-weight:800;
+  letter-spacing:.34em;
+  font-size:20px;
+}
+
+main {
+  width:min(1000px,calc(100% - 28px));
+  margin:auto;
+  padding:18px 0 35px;
+}
+
+.hero {
+  text-align:center;
+  padding:10px 0 22px;
+}
+
+.orbwrap {
+  height:145px;
+  display:grid;
+  place-items:center;
+}
+
+.orb {
+  width:105px;
+  height:105px;
+  border-radius:50%;
+  background:radial-gradient(circle at 34% 27%,#fff5d7,#d9b46c 9%,#52617b 28%,#13233b 55%,#030914 76%);
+  border:1px solid #f1d89c;
+  box-shadow:0 0 25px #d9b46c77,0 0 65px #b28b4a44,inset 0 0 24px #f0d79a55;
+  position:relative;
+  animation:pulse 3s infinite;
+}
+
+.orb:before,.orb:after {
+  content:"";
+  position:absolute;
+  inset:-12px;
+  border:1px solid var(--gold);
+  border-radius:50%;
+  transform:rotateX(68deg);
+  animation:spin 14s linear infinite;
+}
+
+.orb:after {
+  inset:-22px;
+  border-style:dashed;
+  animation-duration:22s;
+  animation-direction:reverse;
+}
+
+.orb.active {
+  animation:pulse .65s infinite;
+}
+
+@keyframes pulse {
+  50% { transform:scale(1.06);filter:brightness(1.3); }
+}
+
+@keyframes spin {
+  to { transform:rotate(360deg); }
+}
+
+h1 {
+  font-size:18px;
+  letter-spacing:.34em;
+  color:var(--gold);
+  margin:0;
+}
+
+#status {
+  font-size:12px;
+  color:var(--muted);
+  letter-spacing:.12em;
+}
+
+.layout {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 290px;
+  gap:14px;
+  align-items:start;
+}
+
+.panel {
+  background:#0b1728ef;
+  border:1px solid var(--line);
+  border-radius:15px;
+  overflow:hidden;
+}
+
+.panelhead {
+  padding:12px 14px;
+  border-bottom:1px solid var(--line);
+  font-size:11px;
+  letter-spacing:.16em;
+  color:var(--gold);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+#chat {
+  height:420px;
+  overflow:auto;
+  padding:14px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.msg {
+  max-width:92%;
+  padding:11px 13px;
+  border-radius:13px;
+  background:#14243a;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.msg.user {
+  align-self:flex-end;
+  background:#293950;
+}
+
+.msg.ai {
+  align-self:flex-start;
+  border:1px solid #263750;
+}
+
+.who {
+  display:block;
+  color:var(--gold);
+  font-size:10px;
+  letter-spacing:.16em;
+  margin-bottom:5px;
+}
+
+form,.actions,.topicrow {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+form {
+  padding:12px;
+  border-top:1px solid var(--line);
+}
+
+input,button {
+  font:inherit;
+  color:var(--text);
+  background:#07111f;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:10px;
+}
+
+input { min-width:0; }
+
+#message { flex:1; }
+
+button { cursor:pointer; }
+
+button:hover { border-color:var(--gold); }
+
+button:disabled {
+  opacity:.45;
+  cursor:not-allowed;
+}
+
+.primary {
+  background:var(--gold);
+  border-color:var(--gold);
+  color:#09111d;
+  font-weight:750;
+}
+
+.actions { padding:0 12px 12px; }
+
+.actions button { font-size:12px; }
+
+.sidepart {
+  padding:13px 14px;
+  border-bottom:1px solid var(--line);
+}
+
+.sidepart:last-child { border:0; }
+
+.sidepart h3 {
+  margin:0 0 6px;
+  color:var(--gold);
+  font-size:12px;
+  letter-spacing:.1em;
+}
+
+.sidepart p,.hint {
+  color:var(--muted);
+  font-size:12px;
+  margin:5px 0;
+}
+
+.sidepart input[type=text] {
+  width:100%;
+  margin:5px 0;
+}
+
+.topicrow input { flex:1; }
+
+.stats {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  color:var(--muted);
+  font-size:12px;
+  margin-top:7px;
+}
+
+.topicitem {
+  font-size:12px;
+  padding:6px 0;
+  border-bottom:1px solid var(--line);
+}
+
+details { margin-top:12px; }
+
+.settings {
+  padding:12px;
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+
+.settings label {
+  font-size:12px;
+  color:var(--muted);
+}
+
+.settings input {
+  display:block;
+  width:100%;
+  margin-top:4px;
+}
+
+.notice {
+  padding:12px;
+  margin-top:14px;
+  background:#101d30;
+  border:1px solid var(--line);
+  border-radius:11px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.notice strong { color:var(--gold); }
+
+#progress {
+  width:100%;
+  accent-color:var(--gold);
+}
+
+a { color:var(--gold); }
+
+[hidden] { display:none!important; }
+
+@media(max-width:760px) {
+  .layout { grid-template-columns:1fr; }
+  #chat { height:45vh; }
+}
+
+@media(max-width:480px) {
+  .brand { font-size:17px; }
+  #message { flex-basis:100%; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">ATHENA</div>
+  <span class="hint">PERSONAL INTELLIGENCE</span>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="orbwrap">
+    <div class="orb" id="orb"></div>
+  </div>
+  <h1>ATHENA AI</h1>
+  <div id="status">READY · AI NOT STARTED</div>
+</section>
+
+<div class="layout">
+
+<section class="panel">
+
+<div class="panelhead">
+  <span>CONVERSATION</span>
+  <button id="clear">Clear</button>
+</div>
+
+<div id="chat" aria-live="polite"></div>
+
+<form id="form">
+  <input id="message" placeholder="Talk to Athena…" autocomplete="off" required>
+  <button id="send" class="primary" disabled>Send</button>
+</form>
+
+<div class="actions">
+  <button id="start" class="primary">Start AI</button>
+  <button id="research">Research</button>
+  <button id="mic">🎙 Speak</button>
+  <button id="voice">Voice: Off</button>
+</div>
+
+<div style="padding:0 14px 12px">
+  <progress id="progress" max="1" value="0" hidden></progress>
+  <div id="modelHint" class="hint">
+    Local AI model. First launch needs a compatible WebGPU browser and a model download.
+  </div>
+</div>
+
+</section>
+
+<aside class="panel">
+
+<div class="panelhead">LEARNING SYSTEMS</div>
+
+<div class="sidepart">
+  <h3>CONSCIOUS RESEARCH</h3>
+  <p>Tell Athena what to research. Findings are saved in this browser.</p>
+  <div class="topicrow">
+    <input id="researchTopic" type="text" placeholder="e.g. rocket propulsion">
+    <button id="researchNow">Go</button>
+  </div>
+</div>
+
+<div class="sidepart">
+  <h3>BACKGROUND LEARNING</h3>
+  <p>Opt in to research your chosen topics periodically while this page is open.</p>
+  <input id="topics" type="text" placeholder="space, engineering, motorsport">
+  <p>
+    <label>
+      <input id="backgroundLearning" type="checkbox">
+      Enable background learning
+    </label>
+  </p>
+  <div class="stats">
+    <span id="learnStatus">Paused</span>
+    <span>Every 10 min</span>
+  </div>
+  <button id="saveTopics">Save settings</button>
+</div>
+
+<div class="sidepart">
+  <h3>KNOWLEDGE LIBRARY</h3>
+  <div class="stats">
+    <span id="count">0 saved notes</span>
+    <button id="showFacts">View</button>
+  </div>
+  <div id="factsList" hidden></div>
+</div>
+
+</aside>
+</div>
+
+<details class="panel">
+<summary class="panelhead">APPEARANCE</summary>
+<div class="settings">
+  <label>Accent
+    <input id="accent" type="color" value="#d9b46c">
+  </label>
+  <label>Background
+    <input id="bg" type="color" value="#050b16">
+  </label>
+  <label>Assistant name
+    <input id="name" type="text" value="Athena">
+  </label>
+  <label>Orb size
+    <input id="size" type="range" min="75" max="155" value="105">
+  </label>
+</div>
+<div style="padding:0 12px 12px">
+  <button id="saveAppearance">Save appearance</button>
+</div>
+</details>
+
+<div class="notice">
+  <strong>How learning works:</strong>
+  Conscious research runs when you ask. Background learning researches your approved topics every 10 minutes while this page is open. Notes are stored in this browser and supplied to Athena when relevant. This does not retrain the model or run when the site is closed. Always-on learning and wider web search need a secure backend.
+</div>
+
+</main>
+
+<script type="module">
+
+const $ = id => document.getElementById(id);
+
+const get = (k,d) => {
+  try { return JSON.parse(localStorage.getItem(k)) ?? d; }
+  catch { return d; }
+};
+
+const put = (k,v) => {
+  try {
+    localStorage.setItem(k,JSON.stringify(v));
+    return true;
+  } catch { return false; }
+};
+
+let prefs = get("athena_prefs",{
+  name:"Athena",
+  accent:"#d9b46c",
+  bg:"#050b16",
+  size:105
+});
+
+let facts = get("athena_facts",[]);
+
+let learn = get("athena_learning",{
+  topics:["space","engineering","motorsport"],
+  enabled:false
+});
+
+let engine = null;
+let loading = false;
+let busy = false;
+let voiceOn = false;
+let recognition = null;
+let timer = null;
+
+const system = {
+  role:"system",
+  content:"You are Athena, a friendly, thoughtful AI assistant. Have natural conversations; do not act only like a search box. Be helpful, curious and honest. You are an AI, not a human. Use saved research notes when relevant, and distinguish them from your general knowledge."
+};
+
+let conversation = [system];
+
+function status(t,active=false) {
+  $("status").textContent=t;
+  $("orb").classList.toggle("active",active);
+}
+
+function bubble(role,text,save=true) {
+  let box=document.createElement("div");
+  box.className="msg "+(role==="user"?"user":"ai");
+
+  let who=document.createElement("span");
+  who.className="who";
+  who.textContent=role==="user"?"YOU":prefs.name.toUpperCase();
+
+  let body=document.createElement("span");
+  body.textContent=text;
+
+  box.append(who,body);
+  $("chat").append(box);
+  $("chat").scrollTop=$("chat").scrollHeight;
+
+  if(save) {
+    let log=get("athena_chat",[]);
+    log.push({role,text});
+    put("athena_chat",log.slice(-70));
+  }
+
+  return body;
+}
+
+function say(text) {
+  if(!voiceOn || !window.speechSynthesis) return;
+
+  speechSynthesis.cancel();
+
+  let u=new SpeechSynthesisUtterance(text);
+  u.lang="en-GB";
+
+  speechSynthesis.speak(u);
+}
+
+function applyPrefs() {
+  document.documentElement.style.setProperty("--gold",prefs.accent);
+  document.documentElement.style.setProperty("--bg",prefs.bg);
+
+  $("orb").style.width=prefs.size+"px";
+  $("orb").style.height=prefs.size+"px";
+
+  $("accent").value=prefs.accent;
+  $("bg").value=prefs.bg;
+  $("name").value=prefs.name;
+  $("size").value=prefs.size;
+
+  document.querySelector(".brand").textContent=prefs.name.toUpperCase();
+  document.querySelector("h1").textContent=prefs.name.toUpperCase()+" AI";
+}
+
+function renderFacts() {
+  $("count").textContent=facts.length+" saved notes";
+  $("factsList").replaceChildren();
+
+  facts.slice().reverse().slice(0,20).forEach(f=>{
+    let p=document.createElement("div");
+    p.className="topicitem";
+    p.textContent=f.title+" · "+new Date(f.date).toLocaleDateString()+" ";
+
+    let a=document.createElement("a");
+    a.href=f.url;
+    a.target="_blank";
+    a.rel="noopener";
+    a.textContent="source";
+
+    p.append(a);
+    $("factsList").append(p);
+  });
+}
+
+function saveFact(f) {
+  facts=facts.filter(x=>x.title.toLowerCase()!==f.title.toLowerCase());
+  facts.push({...f,date:new Date().toISOString()});
+  facts=facts.slice(-120);
+  put("athena_facts",facts);
+  renderFacts();
+}
+
+async function wiki(q) {
+  let u="https://en.wikipedia.org/w/api.php?"+
+    new URLSearchParams({
+      action:"query",
+      generator:"search",
+      gsrsearch:q,
+      gsrlimit:"3",
+      prop:"extracts",
+      exintro:"1",
+      explaintext:"1",
+      exsentences:"7",
+      format:"json",
+      origin:"*"
+    });
+
+  let r=await fetch(u);
+
+  if(!r.ok) throw Error("Wikipedia request failed ("+r.status+")");
+
+  let d=await r.json();
+
+  return Object.values(d.query?.pages||{})
+    .filter(p=>p.extract)
+    .map(p=>({
+      title:p.title,
+      extract:p.extract,
+      url:"https://en.wikipedia.org/?curid="+p.pageid
+    }));
+}
+
+function notesFor(q) {
+  let terms=q.toLowerCase().split(/\W+/).filter(x=>x.length>3);
+
+  return facts
+    .map(f=>({
+      ...f,
+      score:terms.filter(t=>(f.title+" "+f.extract).toLowerCase().includes(t)).length
+    }))
+    .filter(f=>f.score>0)
+    .sort((a,b)=>b.score-a.score)
+    .slice(0,4);
+}
+
+async function research(q,background=false) {
+  status(background?"BACKGROUND LEARNING":"RESEARCHING",true);
+
+  try {
+    let results=await wiki(q);
+
+    if(!results.length) return "I couldn't find a useful article for that topic.";
+
+    results.forEach(saveFact);
+
+    if(background) {
+      return "Saved "+results.length+" research note(s) about "+q+".";
+    }
+
+    return "I've researched and saved these notes:\n\n"+
+      results.map(x=>
+        x.title+"\n"+x.extract+"\nSource: "+x.url
+      ).join("\n\n")+
+      "\n\nI'll be able to refer to these notes in future chats on this browser.";
+
+  } catch(e) {
+    return "Research failed: "+e.message+". Check your internet connection and try again.";
+  } finally {
+    status(engine?"READY TO CHAT":"AI NOT STARTED");
+  }
+}
+
+async function startAI() {
+  if(engine||loading) return;
+
+  loading=true;
+  $("start").disabled=true;
+  $("progress").hidden=false;
+  $("modelHint").textContent="Checking WebGPU support…";
+
+  try {
+    if(!isSecureContext) {
+      throw Error("ATHENA needs HTTPS. GitHub Pages normally provides it.");
+    }
+
+    if(!navigator.gpu) {
+      throw Error("WebGPU is unavailable on this browser or device. Use an up-to-date desktop Chrome or Edge browser with hardware acceleration enabled. Research still works without the AI model.");
+    }
+
+    let adapter=await navigator.gpu.requestAdapter();
+
+    if(!adapter) {
+      throw Error("No compatible graphics adapter was found.");
+    }
+
+    status("LOADING LOCAL AI MODEL",true);
+
+    $("modelHint").textContent="Downloading Qwen 0.5B. The first download may take several minutes.";
+
+    let lib=await import("https://esm.run/@mlc-ai/web-llm");
+
+    engine=await lib.CreateMLCEngine(
+      "Qwen2.5-0.5B-Instruct-q4f16_1-MLC",
+      {
+        initProgressCallback:p=>{
+          $("progress").value=p.progress||0;
+          $("modelHint").textContent=p.text||"Loading…";
+          status(p.text||"LOADING",true);
+        }
+      }
+    );
+
+    $("send").disabled=false;
+    $("start").textContent="AI ready";
+    $("modelHint").textContent="Model loaded locally in this browser.";
+
+    status("READY TO CHAT");
+
+    bubble("ai","I'm here. We can chat normally, or research something together.");
+
+  } catch(e) {
+    engine=null;
+    $("start").disabled=false;
+    $("start").textContent="Retry Start AI";
+    $("modelHint").textContent=e.message;
+    status("AI COULD NOT START");
+
+    bubble("ai","I couldn't start the local chat model. "+e.message+" You can still use my research and knowledge-library features.");
+
+  } finally {
+    loading=false;
+    $("progress").hidden=true;
+  }
+}
+
+async function send(text) {
+  text=text.trim();
+
+  if(!text||busy) return;
+
+  if(!engine) {
+    bubble("user",text);
+    bubble("ai","My chat model hasn't started yet. Press Start AI first. You can still use the Research tool.");
+    return;
+  }
+
+  busy=true;
+  $("send").disabled=true;
+  $("message").value="";
+
+  bubble("user",text);
+  status("THINKING",true);
+
+  let notes=notesFor(text);
+
+  let extra=notes.length
+    ?"Saved research notes:\n"+notes.map(n=>n.title+": "+n.extract).join("\n\n")
+    :"No matching saved research notes.";
+
+  let msgs=[
+    system,
+    {
+      role:"system",
+      content:"Use these saved notes if relevant. Do not claim they are exhaustive. "+extra
+    },
+    ...conversation.slice(1).slice(-10),
+    {role:"user",content:text}
+  ];
+
+  let out=bubble("ai","");
+  let answer="";
+
+  try {
+    let stream=await engine.chat.completions.create({
+      messages:msgs,
+      stream:true,
+      temperature:.7,
+      max_tokens:450
+    });
+
+    for await(let part of stream) {
+      answer+=part.choices?.[0]?.delta?.content||"";
+      out.textContent=answer;
+      $("chat").scrollTop=$("chat").scrollHeight;
+    }
+
+    if(!answer.trim()) throw Error("Empty model response");
+
+    conversation.push(
+      {role:"user",content:text},
+      {role:"assistant",content:answer}
+    );
+
+    if(conversation.length>23) {
+      conversation=[system,...conversation.slice(-22)];
+    }
+
+    say(answer);
+
+  } catch(e) {
+    out.textContent="I couldn't generate a response: "+e.message;
+    console.error(e);
+
+  } finally {
+    busy=false;
+    $("send").disabled=false;
+    status("READY TO CHAT");
+    $("message").focus();
+  }
+}
+
+$("start").onclick=startAI;
+
+$("form").onsubmit=e=>{
+  e.preventDefault();
+  send($("message").value);
+};
+
+async function researchAction(q) {
+  if(!q) return;
+
+  bubble("user","Please research: "+q);
+
+  let result=await research(q);
+
+  bubble("ai",result);
+  say(result);
+}
+
+$("research").onclick=()=>{
+  let q=$("researchTopic").value.trim()||prompt("What should Athena research?");
+  if(q) researchAction(q);
+};
+
+$("researchNow").onclick=()=>{
+  researchAction($("researchTopic").value.trim());
+};
+
+$("showFacts").onclick=()=>{
+  $("factsList").hidden=!$("factsList").hidden;
+};
+
+$("saveTopics").onclick=()=>{
+  learn.topics=$("topics").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,15);
+  learn.enabled=$("backgroundLearning").checked;
+
+  put("athena_learning",learn);
+  setupLearning();
+
+  bubble("ai",
+    learn.enabled
+      ?"Background learning is enabled for "+learn.topics.join(", ")+". I'll research one topic every ten minutes while this page stays open."
+      :"Background learning is paused."
+  );
+};
+
+function setupLearning() {
+  if(timer) clearInterval(timer);
+
+  $("learnStatus").textContent=learn.enabled?"Enabled":"Paused";
+
+  if(learn.enabled&&learn.topics.length) {
+    timer=setInterval(async()=>{
+      if(document.hidden||busy||loading) return;
+
+      let idx=Math.floor(Date.now()/600000)%learn.topics.length;
+      let q=learn.topics[idx];
+
+      let result=await research(q,true);
+      console.info("[ATHENA learning]",result);
+
+    },600000);
+  }
+}
+
+$("voice").onclick=()=>{
+  if(!window.speechSynthesis) {
+    bubble("ai","Speech output is unavailable in this browser.");
+    return;
+  }
+
+  voiceOn=!voiceOn;
+  $("voice").textContent="Voice: "+(voiceOn?"On":"Off");
+
+  if(!voiceOn) speechSynthesis.cancel();
+  else say("Voice is enabled.");
+};
+
+$("mic").onclick=()=>{
+  let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+  if(!R) {
+    bubble("ai","Speech recognition is not supported here. Try Chrome or Edge.");
+    return;
+  }
+
+  if(recognition) {
+    recognition.stop();
+    return;
+  }
+
+  recognition=new R();
+  recognition.lang="en-GB";
+
+  recognition.onstart=()=>status("LISTENING",true);
+
+  recognition.onresult=e=>{
+    let t=e.results[0][0].transcript;
+    $("message").value=t;
+    send(t);
+  };
+
+  recognition.onerror=e=>bubble("ai","Microphone error: "+e.error);
+
+  recognition.onend=()=>{
+    recognition=null;
+    if(engine) status("READY TO CHAT");
+  };
+
+  recognition.start();
+};
+
+$("clear").onclick=()=>{
+  if(busy) return;
+
+  $("chat").replaceChildren();
+  conversation=[system];
+  put("athena_chat",[]);
+
+  bubble("ai","Chat cleared. What shall we talk about?");
+};
+
+$("saveAppearance").onclick=()=>{
+  prefs={
+    name:$("name").value.trim()||"Athena",
+    accent:$("accent").value,
+    bg:$("bg").value,
+    size:Number($("size").value)
+  };
+
+  put("athena_prefs",prefs);
+  applyPrefs();
+
+  bubble("ai","My appearance has been updated.");
+};
+
+$("topics").value=learn.topics.join(", ");
+$("backgroundLearning").checked=learn.enabled;
+
+applyPrefs();
+renderFacts();
+setupLearning();
+
+let saved=get("athena_chat",[]);
+
+if(saved.length) {
+  saved.forEach(m=>bubble(m.role,m.text,false));
+} else {
+  bubble("ai","Hello, I'm Athena. Start my local AI model to chat with me. You can also research a topic now, even before the model loads.");
+}
+
+</script>
+</body>
+</html>
